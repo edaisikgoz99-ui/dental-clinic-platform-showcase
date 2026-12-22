@@ -1,26 +1,35 @@
-# Dental Clinic Management Platform
+# Dental Clinic Platform | Engineering Showcase
 
-A mobile and web application for managing appointments, patient records and treatment tracking. The project focuses on connected clinician and patient workflows and controlled access to records.
+**Patient and clinician mobile workflows · Web appointment experience · Privacy-aware architecture**
 
-## What I built
+A role-separated dental care platform combining a Flutter mobile application with a Next.js web appointment experience. It demonstrates patient treatment timelines, interactive tooth charts and appointment management, alongside clinician-facing patient and treatment workflows.
 
-- Mobile interfaces for patient and clinician workflows using Flutter and Dart.
-- Web appointment request workflow using React, Next.js and TypeScript.
-- Relational data operations using PostgreSQL and Supabase.
-- Role-based access policies to separate patient and clinician functions.
+## Product experience
+
+| Appointments | Interactive dental chart | Treatment timeline |
+| :---: | :---: | :---: |
+| ![Appointments](patient_appointments.png) | ![Dental chart](patient_dental_chart.png) | ![Treatments](patient_treatments.png) |
+| Appointment status and filter cards | Numbered teeth and treatment indicators | Staged care plans and progress |
+
+All screenshots are from isolated development visual fixtures; no actual patient or clinician identity is shown.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    A[Flutter mobile interfaces] --> C[Supabase backend]
-    B[React / Next.js web application] --> C
-    C --> D[PostgreSQL database]
-    C --> E[Role-based access policies]
-```
+![Dental architecture](architecture.svg)
 
-**Stack:** Flutter · Dart · React · Next.js · TypeScript · Supabase · PostgreSQL
+| Layer | Implementation |
+| --- | --- |
+| Mobile | Flutter and Dart · patient and clinician entrypoints |
+| Navigation and state | GoRouter · Riverpod |
+| Data layer | Feature-based domain, data and presentation layers · repository interfaces · DTOs |
+| Backend | Supabase Auth and PostgreSQL · row-level security, consent and audit migrations |
+| Web | Next.js · React · TypeScript · Tailwind CSS · React Hook Form · Zod |
+| Notifications | Firebase Messaging integration · secure storage |
 
-## Repository scope
+A dedicated preview entrypoint uses in-memory repositories and synthetic fixtures without a live clinical backend. The web appointment form uses validated input and a Next.js server action.
 
-This is a technical showcase, not a running production service. No real patient records, clinic credentials, personal information, secrets or private source code are included. The complete application's access and any demonstration data are handled separately.
+## Quality and privacy
+
+The mobile source contains 12 Dart test files and 34 test declarations, including routing, authentication, DTO conversion, phone formatting and visual fixture coverage. There are 25 SQL migrations. This showcase does not claim a new passing test run.
+
+No live patient information, clinician identity, credentials, or private source code are published. This is an engineering portfolio, not a public clinical service.
