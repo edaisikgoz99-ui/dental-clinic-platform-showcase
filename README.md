@@ -1,14 +1,14 @@
-# Dental Clinic Platform | Engineering Showcase
+# Dental Clinic App | Engineering Showcase
 
-**Patient mobile application · Clinician workspace · Web appointment experience**
+**Role-separated Flutter application · Patient care · Clinician workspace**
 
-A role-separated dental care platform built with Flutter, Next.js, React, TypeScript and Supabase. It combines patient-facing care workflows, clinician patient management, and a public-facing appointment-request interface.
+A dental care application built with Flutter, Dart, Riverpod, GoRouter and Supabase. It combines patient-facing treatment workflows, interactive dental charts, appointment management, and clinician-facing patient management.
 
 [Product experience](#product-experience) · [Architecture](#architecture) · [Engineering details](#engineering-details) · [Authorization](#authorization-and-privacy) · [Verification](#verification)
 
 ## Product experience
 
-![Product role workflow](role-workflow-v2.svg)
+![Patient and clinician workflows](app-role-workflow.svg)
 
 ### Patient mobile
 
@@ -21,59 +21,41 @@ A role-separated dental care platform built with Flutter, Next.js, React, TypeSc
 
 ![Clinician patient management](clinician_patients_review.png)
 
-Actual Flutter desktop layout rendered locally in an isolated fixture-based visual test. Search, lifecycle indicators, and role-specific navigation are shown. All six demo records are synthetic.
-
-### Web experience
-
-| Appointment request | Treatment catalogue |
-| :---: | :---: |
-| ![Appointment request component](web-appointments-final.png) | ![Treatment catalogue component](web-treatments-final.png) |
-| Actual Next.js form with synthetic treatment options; submit disabled | Actual treatment selector and detail panel |
-
-Web screenshots were captured from genuine project components on a local Next.js server. They are not the live production site. No patient or clinician identity, production records or private images are shown.
+The actual responsive Flutter clinician layout was rendered locally in an isolated fixture-based visual test. Search, lifecycle indicators and role-specific navigation are shown. All demo records are synthetic. No patient or clinician identity or private photos are shown.
 
 ## Architecture
 
-![Dental architecture](architecture-overview-v2.svg)
+![Detailed app class and dependency architecture](app-technical-architecture.svg)
 
 | Layer | Implementation |
 | --- | --- |
-| Mobile | Flutter/Dart · separate patient and clinician entrypoints |
+| Mobile UI | Flutter/Dart · separate patient and clinician entrypoints |
 | Navigation and state | GoRouter · Riverpod |
-| Data layer | Feature-based presentation, domain and data layers · repositories · DTOs |
+| Domain and data | Feature-based presentation, domain and data layers · repositories · DTOs |
 | Backend | Supabase Auth and PostgreSQL · row-level security and consent/audit migrations |
-| Web | Next.js · React · TypeScript · Tailwind CSS · useActionState · FormData · Zod |
 | Notifications | Firebase Messaging integration · secure storage |
 | Preview | In-memory repositories and synthetic test fixtures; no live clinical backend |
-
-The web appointment form uses React useActionState, native FormData and a Zod-validated Next.js server action. The mobile app and web have distinct appointment persistence contracts; live synchronization is not claimed. The dedicated development preview uses isolated repositories.
 
 ## Engineering details
 
 ### Source organization
 
 ```text
-mobile/
-  lib/
-    main_patient.dart | main_doctor.dart | main_preview.dart
-    core/                         shared services, routing and UI
-    features/
-      patients/                   presentation · domain · data
-      auth/                       repository and remote source
-      appointments/               providers, repository, RPC adapter
-      consent/                    documents and acceptance
-      dental_chart/               tooth state and visual chart
-      treatments/                 patient care timeline
-  supabase/migrations/            mobile schema and RLS/RPCs
-web/
-  app/                            Next.js routes and server actions
-  components/                     appointment and treatment components
-  lib/                            Supabase SSR client and validation
+lib/
+  main_patient.dart | main_doctor.dart | main_preview.dart
+  core/                         shared services, routing and UI
+  features/
+    patients/                   presentation · domain · data
+    auth/                       repository and remote source
+    appointments/               providers, repository, RPC adapter
+    consent/                    documents and acceptance
+    dental_chart/               tooth state and visual chart
+    treatments/                 patient care timeline
+supabase/migrations/            application schema, RLS and RPCs
+test/                           mapping, authentication and UI tests
 ```
 
-### Architecture and design patterns
-
-![Detailed class and dependency architecture](technical-architecture.svg)
+### Design patterns
 
 | Pattern / decision | Source evidence | Engineering benefit |
 | --- | --- | --- |
@@ -89,11 +71,9 @@ This is a feature-based layered implementation with repository abstractions, not
 
 ### Appointment request and review sequence
 
-![Appointment sequence and persistence boundaries](appointment-sequence.svg)
+![Mobile appointment sequence](app-appointment-sequence.svg)
 
-**Mobile:** patient screen → appointment provider → `AppointmentRepository` → implementation → remote data source → `request_my_appointment`. The RPC validates the authenticated patient's active link before inserting a request and an audit event. Staff approval/rejection uses `review_appointment_request` with a staff role check and audit logging. The own-request cancellation RPC validates ownership.
-
-**Web:** `AppointmentForm` → React `useActionState` → `submitAppointmentRequest(FormData)` → Zod `safeParse` → field errors or a server-side Supabase insert. The schema validates names, phone, optional email/UUID, preferred date/time and note length. The web contract uses pending status; the mobile contract uses requested status and linked patient identity. They are separate persistence implementations; a synchronized production backend is not demonstrated.
+Patient screen → appointment provider → `AppointmentRepository` → implementation → remote data source → `request_my_appointment`. The RPC validates the authenticated patient's active link before inserting a request and an audit event. Staff approval/rejection uses `review_appointment_request` with a staff role check and audit logging. The own-request cancellation RPC validates ownership.
 
 ### Role routing and consent
 
@@ -109,8 +89,6 @@ Separate patient and clinician entrypoints initialize their app-specific provide
 | Helpers and errors | Turkish phone normalization, typed link RPC error mapping |
 | Navigation | Patient shell structure; role-specific router boundaries |
 
-All clinical screenshots use synthetic records. Test declarations and source behavior are documented; the full suite was not rerun.
-
 ## Authorization and privacy
 
 ![Source-verified authorization flow](authorization.svg)
@@ -119,12 +97,12 @@ Database migrations implement row-level security and role checks for patient, cl
 
 ## Verification
 
-- 12 Dart test files and 34 test declarations in the source, including route, authentication, DTO and visualization coverage.
+- 12 Dart test files and 34 test declarations, including navigation, authentication, DTO and visualization coverage.
 - 25 SQL migrations.
-- The clinician fixture visual test passed. Both Next.js components were rendered locally (HTTP 200), with submission disabled and without clinical backend access.
+- The clinician fixture visual test passed. All screens use synthetic records.
 
 No project-wide passing test run or production verification is claimed.
 
 ## Repository scope
 
-Public engineering portfolio only. Private source is maintained separately. No live clinical data, credentials, real clinician or patient identity, production backend, public login or clinical service access are provided.
+Public engineering portfolio for the Flutter application only. Private app source is maintained separately. No live clinical data, credentials, real clinician or patient identity, production backend, public login or clinical service access are provided.
